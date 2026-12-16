@@ -201,7 +201,12 @@ function restore(){
       status("⚠ Respaldo local: falta subirlo","error");
       notice("JSON restaurado. Ahora pulsa «Carga inicial a Firebase».");
     }catch(e){notice("Error al importar: "+e.message)}
-  };input.click();
+  };
+  input.hidden=true;
+  input.addEventListener("cancel",()=>input.remove(),{once:true});
+  input.addEventListener("change",()=>input.remove(),{once:true});
+  document.body.append(input);
+  input.click();
 }
 async function loadSdk(){
   const paths=["firebase-app-compat.js","firebase-auth-compat.js","firebase-firestore-compat.js"];
