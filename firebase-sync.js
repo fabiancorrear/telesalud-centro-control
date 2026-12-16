@@ -30,6 +30,13 @@ function validate(p){
   if(bytes(p)>850000)throw Error("El respaldo excede el tamaño seguro para un documento de Firestore.");
   return structuredClone(p);
 }
+// Firestore no admite listas dentro de listas. El JSON local mantiene las parejas originales.
+function toCloud(p){
+  return {...p,months:p.months.map(([month,total])=>({month,total}))};
+}
+function fromCloud(p){
+  return validate({...p,months:p.months.map(row=>Array.isArray(row)?row:[row.month,row.total])});
+}
 function download(p,name){
   const u=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:"application/json"}));
   const a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();
@@ -61,7 +68,7 @@ function receive(doc){
   if(dirty){if(version!==null&&d.revision!==version)stop(Error("Otro dispositivo actualizó el registro a versión "+d.revision),true);return;}
   if(active&&version===d.revision)return;
   try{
-    const p=validate(d.payload);
+    const p=fromCloud(d.payload);
     window.telesaludAPI.load(p);
     version=d.revision;active=true;conflict=false;gate(false);info();
     status("☁ Sincronizado · versión "+version,"on");
@@ -89,7 +96,7 @@ async function save(){
       const rev=prior+1;
       const hist=ref.collection("history").doc(String(prior).padStart(10,"0"));
       tx.set(hist,{revision:prior,payload:before.data().payload,savedAt:firebase.firestore.FieldValue.serverTimestamp(),savedBy:currentUser.uid});
-      tx.update(ref,{revision:rev,payload:p,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid});
+      tx.update(ref,{revision:rev,payload:toCloud(p),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid});
       return rev;
     });
     version=next;dirty=epoch!==captured;
@@ -107,7 +114,7 @@ async function uploadInitial(){
     await db.runTransaction(async tx=>{
       const ref=state(),old=await tx.get(ref);
       if(old.exists)throw Error("Ya existe información en la nube. No se sobrescribió. Usa «Recargar desde Firebase».");
-      tx.set(ref,{revision:1,payload:p,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid});
+      tx.set(ref,{revision:1,payload:toCloud(p),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid});
     });
     version=1;active=true;dirty=false;conflict=false;gate(false);info();
     status("☁ Respaldo inicial guardado · versión 1","on");
@@ -121,7 +128,7 @@ async function reload(){
   try{
     const doc=await state().get({source:"server"});
     if(!doc.exists)return notice("Aún no hay respaldo inicial en Firebase.");
-    const p=validate(doc.data().payload);window.telesaludAPI.load(p);
+    const p=fromCloud(doc.data().payload);window.telesaludAPI.load(p);
     version=doc.data().revision;dirty=false;conflict=false;active=true;gate(false);info();
     status("☁ Sincronizado · versión "+version,"on");notice("Datos cargados desde Firebase.");
   }catch(e){notice("No se pudo recuperar la nube: "+e.message)}
@@ -136,7 +143,7 @@ async function history(){
     result.forEach(x=>{
       const row=document.createElement("div"),label=document.createElement("span"),btn=document.createElement("button");
       row.className="statline";label.textContent="Versión "+x.data().revision;
-      btn.textContent="Descargar JSON";btn.onclick=()=>download(x.data().payload,"Telesalud-VH-version-"+x.data().revision+".json");
+      btn.textContent="Descargar JSON";btn.onclick=()=>download(fromCloud(x.data().payload),"Telesalud-VH-version-"+x.data().revision+".json");
       row.append(label,btn);box.append(row);
     });
   }catch(e){box.textContent="Error: "+e.message}
