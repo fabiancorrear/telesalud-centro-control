@@ -1,32 +1,53 @@
-# Telesalud · Centro de Control
+# Telesalud · Centro de Control — CESFAM Vista Hermosa
 
-Dashboard de gestión institucional para indicadores **agregados**. Interfaz pública vacía; los registros se almacenan en un proyecto privado Supabase del administrador, con autenticación y políticas RLS. **No subir RUT, nombres ni fichas clínicas**.
+**Proyecto Firebase:** `telesalud-vh`. **Hosting:** GitHub Pages. **Base:** Cloud Firestore. **Acceso:** Firebase Authentication con lista de usuarios autorizados.
 
-## Publicar gratuitamente esta web
+**Página:** https://fabiancorrear.github.io/telesalud-centro-control/
 
-1. Abrir [Settings → Pages](https://github.com/fabiancorrear/telesalud-centro-control/settings/pages) de este repositorio.
-2. En **Build and deployment**, seleccionar **Deploy from a branch**.
-3. Configurar rama **main** y carpeta **/(root)**, luego pulsar **Save**.
-4. Cuando GitHub Pages termine de publicar, acceder a https://fabiancorrear.github.io/telesalud-centro-control/ .
+## 1. Configuración necesaria en Firebase Console (obligatoria)
 
-## Activar base de datos y sincronización entre dispositivos
+1. Abre https://console.firebase.google.com/project/telesalud-vh/overview .
+2. **Build → Authentication → Sign-in method**: habilita **Email/Password**.
+3. **Authentication → Users → Add user**: crea un usuario administrador con una contraseña segura. Copia su **UID** (no la contraseña).
+4. **Build → Firestore Database**: crea la base de datos en modo **Producción**; elige la región adecuada para tu institución y cumplimiento.
+5. **Firestore Database → Rules**: pega TODO el contenido de [firestore.rules](firestore.rules) y pulsa **Publish**. Estas reglas no se publican automáticamente al actualizar GitHub Pages.
+6. **Firestore Database → Data → Start collection**:
+   - ID de colección: `access`
+   - ID de documento: **UID del usuario creado** (idéntico, distingue mayúsculas).
+   - Campo: `active` | Tipo: **boolean** | Valor: **true**.
+   - Guardar. **No crear `workspaces` manualmente**; lo hará la aplicación al subir el respaldo.
+7. Repetir el punto 6 para cada usuario autorizado a consultar/modificar la información, si corresponde. **Todos los usuarios autorizados acceden al mismo dashboard compartido**, no a copias individuales.
+8. **Authentication → Settings → Authorized domains**: si Firebase lo requiere, agrega `fabiancorrear.github.io` (sin https ni ruta).
 
-1. Crear un proyecto en [Supabase](https://supabase.com/dashboard) (puede tener límites de plan gratuito).
-2. **No publicar** el archivo `supabase-schema.sql` ni el respaldo `respaldo-inicial-privado-2026-11.json`; ambos se entregaron por separado al propietario.
-3. Ejecutar `supabase-schema.sql` desde el **SQL Editor** de Supabase.
-4. Configurar **Authentication → Providers → Email** y el flujo de verificación de correo. Activar MFA si está disponible.
-5. Abrir la página, pulsar **Configurar nube**, pegar la **Project URL** de Supabase y **anon/publishable key** (son públicas; **nunca** usar `service_role` o `secret`).
-6. Registrarse, confirmar correo y acceder.
-7. Desde la página, pulsar **Restaurar respaldo completo**, seleccionar `respaldo-inicial-privado-2026-11.json` y después **Subir mis datos locales** para crear el primer registro en Supabase.
-8. En otro dispositivo, abrir la URL pública, configurar **la misma** URL/clave pública de Supabase, iniciar sesión con **la misma cuenta** y pulsar **Cargar datos de la nube** si no se cargan automáticamente.
-9. Descargar y guardar respaldos JSON periódicos fuera del repositorio público.
+## 2. Primera carga del respaldo privado
 
-### Limitaciones conocidas
+1. Abre la página GitHub Pages y **actualiza** para cargar la versión Firebase.
+2. Inicia sesión con el usuario creado en Firebase Authentication.
+3. Confirma que la aplicación diga que está autorizada y que la nube está vacía.
+4. Pulsa **↑ Restaurar JSON privado**. Selecciona `private/respaldo-inicial-privado-2026-11.json` del paquete entregado por separado. **Nunca publiques este archivo en GitHub.**
+5. Pulsa **↑ Carga inicial a Firebase**. Se crea `workspaces/vistahermosa` **únicamente si aún no existe**.
+6. Verifica en Firebase Console la versión 1, y luego prueba una modificación desde la web. Confirma que aparezca versión 2 y que otro navegador con la misma cuenta vea el cambio mediante escucha en tiempo real.
 
-- Hasta conectar Supabase y cargar el respaldo privado, la web no contiene cifras reales.
-- El almacenamiento y los cambios se sincronizan únicamente después de que Supabase confirme los guardados.
-- Si hay conflicto entre dos dispositivos, se detiene la sincronización automática hasta resolverlo. Exportar respaldo antes de reemplazar la nube.
-- Una base gratuita puede suspenderse por inactividad o llegar a límites de cuota; no equivale a garantía de disponibilidad o recuperación.
-- El histórico de identificación de usuarios que se conoce llega al **03-11-2026**; no se inventaron cifras posteriores.
-- Los totales por estamento y totales reportados pueden tener discrepancias y se conservan por separado para fines de auditoría.
-- No almacenar información sensible de pacientes en esta aplicación sin una evaluación formal de seguridad, privacidad y cumplimiento institucional.
+## 3. Datos y formato
+
+El dashboard usa un JSON completo con `schemaVersion: 1`, `operational`, `demand` y `months`. No se incorporan datos históricos privados dentro del código público. El respaldo completo disponible llega hasta noviembre 2026 y tiene discrepancias históricas de cierre documentadas; no inventar correcciones.
+
+El estado compartido usa `workspaces/vistahermosa`. Cada modificación genera una **revisión secuencial**, el documento previo queda en `history`, y las transacciones cancelan cambios basados en versiones obsoletas. Cuando se detecta un conflicto, exporta el respaldo local antes de recuperar los datos de la nube. Evita cerrar el navegador mientras haya «Cambios sin confirmar».
+
+## 4. Seguridad y límites
+
+- La **configuración web de Firebase es pública**, pero no es una clave de servidor. Las reglas Firestore son la protección principal: **deben publicarse y probarse** antes de cargar datos.
+- **No introducir RUT, nombres, diagnósticos, antecedentes clínicos ni fichas de pacientes**. Este proyecto está destinado exclusivamente a indicadores agregados y necesita autorización y evaluación de seguridad institucional antes de uso en producción.
+- No incorporar JSON históricos, archivos `.env`, claves privadas ni backups a este repositorio público.
+- El diseño guarda el estado en un solo documento y tiene límite de tamaño (aprox. 850 KB recomendado). Si supera este tamaño o el número de revisiones aumenta mucho, migrar a colecciones de documentos normalizadas y planificar retención de historial.
+- Los niveles gratuitos de Firebase tienen límites, cuotas y posible facturación según la configuración, uso y servicios habilitados. Configura alertas de presupuesto si habilitas facturación.
+- GitHub Pages despliega el HTML/JS. **No** ejecuta ni publica reglas de Firestore.
+
+## 5. Archivos de este repositorio
+
+- `index.html`: dashboard sin datos institucionales precargados; muestra pantalla de acceso.
+- `firebase-sync.js`: inicio de sesión Firebase, consulta en tiempo real, escritura transaccional con detección de conflictos, exportación y restauración privada.
+- `firestore.rules`: reglas que limitan el acceso a UID autorizados.
+- `README.md`: esta guía.
+
+**Estado:** Código en GitHub. La creación real de usuarios, base Firestore, publicación de reglas, permiso por UID e importación privada son pasos independientes pendientes de completar en Firebase Console.
