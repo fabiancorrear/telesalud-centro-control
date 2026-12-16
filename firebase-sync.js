@@ -144,6 +144,31 @@ async function authorizedUser(u){
   const doc=await db.collection("access").doc(u.uid).get({source:"server"});
   if(!doc.exists||doc.data().active!==true)throw Error("Usuario sin autorización. En Firestore crea access/"+u.uid+" con campo active=true (booleano).");
 }
+async function googleLogin(){
+  const button=$("cloudGoogle"),label=button.querySelector("span");
+  button.disabled=$("cloudLogin").disabled=true;
+  label.textContent="Conectando con Google…";
+  notice("Elige tu cuenta en la ventana de Google.");
+  try{
+    const provider=new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({prompt:"select_account"});
+    await auth.signInWithPopup(provider);
+    $("cloudPassword").value="";
+  }catch(e){
+    const messages={
+      "auth/popup-blocked":"Permite las ventanas emergentes para este sitio y vuelve a intentarlo.",
+      "auth/popup-closed-by-user":"Se cerró la ventana de Google. Puedes volver a intentarlo.",
+      "auth/unauthorized-domain":"El administrador debe autorizar este dominio en Firebase Authentication.",
+      "auth/operation-not-allowed":"El acceso con Google no está habilitado en Firebase.",
+      "auth/network-request-failed":"Revisa tu conexión y vuelve a intentarlo.",
+      "auth/account-exists-with-different-credential":"Esta cuenta usa otro método de acceso. Prueba con correo y contraseña."
+    };
+    notice(messages[e.code]||"No se pudo acceder con Google. Inténtalo de nuevo.");
+  }finally{
+    label.textContent="Acceder con Google";
+    button.disabled=$("cloudLogin").disabled=false;
+  }
+}
 async function login(){
   const email=$("cloudEmail").value.trim(),pass=$("cloudPassword").value;
   if(!email||!pass)return notice("Escribe tu correo y contraseña de Firebase Authentication.");
@@ -178,6 +203,7 @@ async function loadSdk(){
 function bind(){
   $("cloudBtn").onclick=()=>visible("cloudPanel",true);
   $("cloudClose").onclick=()=>visible("cloudPanel",false);
+  $("cloudGoogle").onclick=googleLogin;
   $("cloudLogin").onclick=login;
   $("cloudSignOut").onclick=async()=>{
     if(dirty){if(!confirm("Hay cambios sin sincronizar. Se descargará un respaldo. ¿Cerrar sesión?"))return;backup("antes-de-salir")}
@@ -208,15 +234,18 @@ async function main(){
       const myRequest=++requestId;
       clearTimeout(timer);endListener();currentUser=u;active=false;version=null;dirty=false;conflict=false;
       updateAuthUI(!!u);
+      visible("cloudReady",false);
+      $("cloudGoogle").disabled=false;
       if(!u){
         window.telesaludAPI.load(initial);gate(true);
         status("☁ Firebase conectado · inicia sesión");
-        notice("Inicia sesión con un usuario creado en Firebase Authentication y autorizado mediante access/UID.");
+        notice("Si tu cuenta aún no tiene acceso, solicita autorización al administrador.");
         return;
       }
       gate(true);status("☁ Verificando permisos…");
       try{
         await authorizedUser(u);if(myRequest!==requestId)return;
+        visible("cloudReady",true);
         notice("Acceso autorizado. Consultando datos del centro de control…");info();listen();
       }catch(e){if(myRequest===requestId){status("⚠ Acceso no autorizado","error");notice(e.message)}}
     },err=>{status("⚠ Error de autenticación","error");notice(err.message)});
