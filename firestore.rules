@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function authorized() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/access/$(request.auth.uid))
+        && get(/databases/$(database)/documents/access/$(request.auth.uid)).data.active == true;
+    }
+    // La autorización se administra exclusivamente desde Firebase Console.
+    match /access/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+    // Estado compartido por los usuarios autorizados de CESFAM Vista Hermosa.
+    match /workspaces/vistahermosa {
+      allow get: if authorized();
+      allow list: if false;
+      allow create: if authorized()
+        && request.resource.data.keys().hasOnly(['revision','payload','updatedAt','updatedBy'])
+        && request.resource.data.revision == 1
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.payload is map;
+      allow update: if authorized()
+        && request.resource.data.keys().hasOnly(['revision','payload','updatedAt','updatedBy'])
+        && request.resource.data.revision == resource.data.revision + 1
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.payload is map;
+      allow delete: if false;
+      match /history/{revisionId} {
+        allow get, list: if authorized();
+        allow create: if authorized()
+          && request.resource.data.keys().hasOnly(['revision','payload','savedAt','savedBy'])
+          && request.resource.data.revision is int
+          && request.resource.data.savedBy == request.auth.uid
+          && request.resource.data.payload is map;
+        allow update, delete: if false;
+      }
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
