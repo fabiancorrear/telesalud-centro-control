@@ -48,7 +48,12 @@ function endListener(){if(unsubscribe){unsubscribe();unsubscribe=null}}
 function receive(doc){
   if(doc.metadata.hasPendingWrites)return;
   if(!doc.exists){
-    if(!dirty){version=null;active=false;info();status("☁ Sin respaldo: importar JSON");notice("Todavía no hay datos en Firestore. Usa «Restaurar JSON privado» y luego «Carga inicial a Firebase».");}
+    if(doc.metadata.fromCache || !currentUser)return;
+    if(!dirty){
+      version=null;active=false;info();gate(false);
+      status("☁ Sin datos en Firebase · carga inicial pendiente");
+      notice("Tu cuenta está autorizada. Puedes cerrar este panel para explorar el dashboard vacío. Para cargar datos, usa «Restaurar JSON privado» y luego «Carga inicial a Firebase».");
+    }
     return;
   }
   const d=doc.data();if(!Number.isInteger(d.revision)||!d.payload)return stop(Error("Documento remoto incompatible"));
