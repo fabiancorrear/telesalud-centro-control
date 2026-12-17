@@ -53,9 +53,9 @@ El estado compartido usa `workspaces/vistahermosa`. Cada modificación genera un
 **Estado:** Código en GitHub. La creación real de usuarios, base Firestore, publicación de reglas, permiso por UID e importación privada son pasos independientes pendientes de completar en Firebase Console.
 
 
-## Nueva pestaña: Resumen para funcionarios (diciembre 2026)
+## Nueva pestaña: Consolidado de Gestión (diciembre 2026)
 
-La navegación incorpora **▤ Resumen para funcionarios**. Muestra el formato compacto de la planilla institucional de pendientes: dos matrices de 11 estamentos (revisar triage y agendar), números, fechas más antiguas y totales, perfiles de derivación, pendientes de cierre, diferencia registrada y otros pendientes de agendar.
+La navegación incorpora **▤ Consolidado de Gestión**. Muestra el formato compacto de la planilla institucional de pendientes: dos matrices de 11 estamentos (revisar triage y agendar), números, fechas más antiguas y totales, perfiles de derivación, pendientes de cierre, diferencia registrada y otros pendientes de agendar.
 
 - Cambia **Fecha de corte** en la parte superior. La pestaña usa las cifras guardadas para esa fecha y se actualiza al cargar una revisión de Firestore mediante la misma API del dashboard.
 - **Copiar para compartir**: copia tablas HTML y texto de respaldo (el resultado puede perder estilos en algunas aplicaciones).
