@@ -65,7 +65,7 @@
   }
   function htmlFor(m){
     return '<div class="rf-report" id="rfPrintable">'+
-      '<div class="rf-heading"><div><div class="rf-brand">CESFAM VISTA HERMOSA · TELESALUD</div><h2>Resumen de pendientes por prestador</h2></div><div class="rf-date">'+
+      '<div class="rf-heading"><div><div class="rf-brand">CESFAM VISTA HERMOSA · TELESALUD</div><h2>Consolidado de Gestión</h2></div><div class="rf-date">'+
       escapeHTML(prettyDate(m.date))+'</div></div>'+
       (m.hasNoData?'<div class="rf-warning">Este corte no contiene cantidades informadas; no corresponde enviar un resumen con datos vacíos como si fueran cero.</div>':'')+
       moduleTable(m,"revision")+moduleTable(m,"agenda")+otherTable(m)+
@@ -75,7 +75,7 @@
       'Resumen generado con el estado del dashboard en la fecha seleccionada. No incluye datos identificables de pacientes.</div></div>';
   }
   function lines(m){
-    const body=['TELESALUD · CESFAM VISTA HERMOSA','RESUMEN DE PENDIENTES · '+formatDate(m.date),''];
+    const body=['TELESALUD · CESFAM VISTA HERMOSA','CONSOLIDADO DE GESTIÓN · '+formatDate(m.date),''];
     for(const [kind,title] of [["revision","PENDIENTES DE REVISAR"],["agenda","PENDIENTES DE AGENDAR"]]){
       body.push(title);
       m[kind].forEach((r,i)=>body.push(names[i]+': '+fmt(r.count)+' | Más antigua: '+(r.count===0?"—":formatDate(r.oldest))));
@@ -93,7 +93,7 @@
   }
   function render(){
     const m=buildModel();if(!m)return '<div class="notice">No hay cortes operativos disponibles.</div>';
-    return '<div class="rf-actions"><div><h2>Resumen para funcionarios</h2><p>Selecciona la fecha de corte superior. Este resumen se genera automáticamente con los registros existentes.</p></div>'+
+    return '<div class="rf-actions"><div><h2>Consolidado de Gestión</h2><p>Selecciona la fecha de corte superior. Este resumen se genera automáticamente con los registros existentes.</p></div>'+
       '<div class="rf-buttons"><button type="button" id="rfCopy" class="primary">Copiar para compartir</button>'+
       '<button type="button" id="rfCopyImage">Copiar imagen</button>'+
       '<button type="button" id="rfPng">Descargar imagen PNG</button>'+
@@ -117,7 +117,7 @@
     };
     rectangle(margin,y,contentW,105,"#e8f2f8");
     writing("CESFAM VISTA HERMOSA · TELESALUD",margin+20,y+28,1150,22,true,"#197388");
-    writing("RESUMEN DE PENDIENTES POR PRESTADOR",margin+20,y+75,1600,36,true);
+    writing("CONSOLIDADO DE GESTIÓN",margin+20,y+75,1600,36,true);
     writing(formatDate(m.date),W-margin-210,y+75,200,23,true);y+=120;
     const module=(type,title)=>{
       rectangle(margin,y,contentW,45,"#e3f0f7");
