@@ -35,3 +35,15 @@ body:has(#rfPrintable) main,.rf-report{margin:0;padding:0;box-shadow:none;border
 .rf-report .rf-table :is(td,th),.rf-report .rf-wide tbody tr:last-child td{font-size:9px;padding:5px 1px}.rf-kpi{font-size:11px;padding:7px;min-height:60px}.rf-kpi strong{font-size:19px}
 .rf-section,.rf-lower{break-inside:avoid}
 }
+.rf-report .rf-days td,.rf-report .rf-age{background:#edf7fb;color:#095c76;font-weight:750}
+.rf-report .rf-days td.rf-total{background:#08748a;color:white}
+.rf-report .rf-wide tbody tr.rf-days td{font-size:12px;color:#095c76}
+.rf-report .rf-wide tbody tr.rf-days td.rf-total{color:white;background:#08748a}
+.rf-report .rf-wide tbody tr:nth-child(2) td{font-size:11px}
+.rf-report .rf-lower th:first-child{width:32%}
+.rf-report .rf-lower th:last-child{width:19%}
+.rf-report .rf-lower th:nth-child(2){width:22%}
+.rf-report .rf-lower table{min-width:365px}
+.rf-report .rf-lower thead th{font-size:10px}
+.rf-asof{color:#075f76;font-weight:700}
+@media print{.rf-report .rf-lower table{min-width:0}.rf-report .rf-lower thead th{font-size:8px}.rf-report .rf-lower td{font-size:8px}}
