@@ -53,9 +53,6 @@
     const style=tone?' style="background-color:'+tone.bg+';color:'+tone.fg+';font-weight:800" title="'+tone.label+'"':' style="background-color:#f2f5f8;color:#536579"';
     return '<td class="rf-age'+(total?' rf-total':'')+'"'+style+'>'+value+'</td>';
   }
-  function ageLegend(){
-    return '<div class="rf-lights"><strong>Antigüedad</strong>'+lights.map(t=>'<span style="background-color:'+t.bg+';color:'+t.fg+'">'+t.label+'</span>').join('')+'</div>';
-  }
   const dated=(rows,cut)=>oldest(rows)+' · '+(signal(elapsed(rows,cut))?.dot||'')+' '+elapsed(rows,cut);
   const aggregate=rows=>missingCount(rows)===rows.length?'S/D':fmt(sumKnown(rows))+(missingCount(rows)?'*':'');
   function numberCell(n){return n==null?'<span class="rf-na">S/D</span>':escapeHTML(fmt(n))}
@@ -100,7 +97,7 @@
       '<div class="rf-heading"><div><div class="rf-brand">CESFAM VISTA HERMOSA · TELESALUD</div><h2>Consolidado de Gestión</h2></div><div class="rf-date">'+
       escapeHTML(prettyDate(m.date))+'</div></div>'+
       (m.hasNoData?'<div class="rf-warning">Este corte no contiene cantidades informadas; no corresponde enviar un resumen con datos vacíos como si fueran cero.</div>':'')+
-      ageLegend()+moduleTable(m,"revision")+moduleTable(m,"agenda")+otherTable(m)+
+      moduleTable(m,"revision")+moduleTable(m,"agenda")+otherTable(m)+
       '<div class="rf-legend"><strong>S/D</strong> = sin dato informado; <strong>0</strong> = cero pendientes en cantidad; <strong>—</strong> = no aplica. '+
       '* Total parcial. '+
       (m.isSharedOther?'Los indicadores de derivación y otros módulos son los valores globales vigentes, no un corte histórico independiente. ':'')+
@@ -124,7 +121,7 @@
     body.push('Total otros pendientes: '+aggregate(m.schedule)+' | Más antigua: '+dated(m.schedule,m.latest));
     body.push('','S/D = sin dato. Totales parciales cuando faltan estamentos.');
     if(m.isSharedOther)body.push('Otros módulos: cifras globales vigentes (no específicas del corte histórico).');
-    body.push(lights.map(t=>t.dot+' '+t.label).join('  '));
+
     return body.join('\n');
   }
   function render(){
@@ -186,8 +183,8 @@
     grid(1500,[365,110,243,150],666,['PRESTACIÓN','TOTAL','FECHA MÁS ANTIGUA','DÍAS'],blue,19,true);
     m.schedule.forEach((r,i)=>grid(1500,[365,110,243,150],714+i*48,[r.name.toUpperCase(),fmt(r.count),date(r),elapsed([r],m.latest)],/prioridad/i.test(r.name)?'#ffe1df':'#fff',21,false));
     grid(1500,[365,110,243,150],858,['TOTAL',total(m.schedule),oldest(m.schedule),elapsed(m.schedule,m.latest)],blue,22,true);
-    lights.forEach((t,i)=>cell(32+i*440,970,440,44,t.label,t.bg,20,t.fg,true));
-    cell(1352,970,1016,44,'S/D = sin dato   ·   — = no aplica   ·   * Total parcial','#f2f6f8',20);
+
+    cell(32,970,2336,44,'S/D = sin dato   ·   — = no aplica   ·   * Total parcial','#f2f6f8',20);
     if(m.isSharedOther||m.hasNoData)cell(32,1014,2336,48,(m.hasNoData?'Corte sin cantidades informadas. ':'')+(m.isSharedOther?'Derivación, cierre y otros pendientes al '+formatDate(m.latest)+'.':''),'#fff2dd',21);
     return c;
   }

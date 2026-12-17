@@ -48,8 +48,4 @@ body:has(#rfPrintable) main,.rf-report{margin:0;padding:0;box-shadow:none;border
 .rf-asof{color:#075f76;font-weight:700}
 @media print{.rf-report .rf-lower table{min-width:0}.rf-report .rf-lower thead th{font-size:8px}.rf-report .rf-lower td{font-size:8px}}
 
-.rf-lights{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 12px;font-size:12px}
-.rf-lights strong{margin-right:6px}
-.rf-lights span{font-weight:700;padding:5px 11px;border-radius:7px}
-.rf-report .rf-age,.rf-lights span{print-color-adjust:exact;-webkit-print-color-adjust:exact}
-@media print{.rf-lights{margin-bottom:6px;font-size:10px}.rf-lights span{padding:3px 7px}}
+.rf-report .rf-age{print-color-adjust:exact;-webkit-print-color-adjust:exact}
