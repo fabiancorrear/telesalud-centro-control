@@ -1,0 +1,10 @@
+{
+  "name": "telesalud-vh",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Centro de Control Telesalud CESFAM Vista Hermosa",
+  "scripts": {
+    "build": "node scripts/build-hosting.mjs",
+    "deploy": "npm run build && npx firebase-tools deploy --only hosting --project telesalud-vh"
+  }
+}
