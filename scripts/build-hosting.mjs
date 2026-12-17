@@ -1,6 +1,7 @@
 import {mkdir,rm,copyFile} from "node:fs/promises";
-import {join,resolve} from "node:path";
-const root=resolve(import.meta.dirname,"..");
+import {join,dirname,resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const dist=join(root,"dist");
 await rm(dist,{force:true,recursive:true});
 await mkdir(dist,{recursive:true});
