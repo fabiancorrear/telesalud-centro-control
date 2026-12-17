@@ -1,0 +1,57 @@
+/* Resumen compacto para funcionarios: formato de planilla, impresión y pantalla */
+.rf-actions{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin:12px 0 16px}
+.rf-actions h2{margin:0 0 5px;font-size:21px;color:#15384e}
+.rf-actions p{margin:0;color:#587084;font-size:13px}
+.rf-buttons{display:flex;gap:9px;flex-wrap:wrap}
+.rf-buttons button{padding:10px 13px;border-radius:8px;border:1px solid #b8ccd8;background:white;color:#163b50;font-weight:700}
+.rf-buttons button.primary{background:#087d95;color:#fff;border-color:#087d95}
+.rf-report{background:white;color:#1d2b38;padding:22px;border:1px solid #d3e1e9;border-radius:13px;box-shadow:0 8px 25px #25485d12;font:13px/1.3 Arial,Helvetica,sans-serif}
+.rf-heading{display:flex;align-items:end;justify-content:space-between;border-bottom:3px solid #1595a6;padding:0 0 15px;margin:0 0 15px;gap:12px}
+.rf-brand{font-size:11px;font-weight:800;letter-spacing:1.2px;color:#0d859e}
+.rf-heading h2{font-size:21px;color:#1e3447;margin:5px 0 0}
+.rf-date{font-size:14px;font-weight:bold;white-space:nowrap;color:#345569}
+.rf-section{margin:0 0 16px}
+.rf-section-title{text-align:center;background:#dcecf6;border:1px solid #abc3d2;border-bottom:0;padding:8px;font-size:12px;font-weight:800;letter-spacing:.2px;color:#1c4057}
+.rf-scroll{overflow-x:auto;border-radius:0 0 4px 4px}
+.rf-table{width:100%;border-collapse:collapse;table-layout:fixed;color:#1e3346;background:#fff;font-size:11px}
+.rf-table th,.rf-table td{border:1px solid #9caeba;padding:9px 4px;text-align:center;font-weight:600;overflow-wrap:anywhere}
+.rf-table th{background:#eef4f8;font-size:10px;font-weight:800}
+.rf-table tbody th{text-align:left;padding-left:11px;white-space:nowrap}
+.rf-table .rf-total,.rf-table tr.rf-total td,.rf-table tr.rf-total th{background:#daeaf4;font-weight:800}
+.rf-table.rf-wide{min-width:1050px}
+.rf-table.rf-wide th:first-child{width:165px}
+.rf-table.rf-wide th:last-child{width:80px}
+.rf-na{color:#8b5965;font-style:italic;font-weight:500}
+.rf-caption{color:#667a86;font-size:11px;margin:5px 0 0}
+.rf-lower{display:grid;grid-template-columns:1.15fr .8fr 1.05fr;gap:16px;align-items:start;margin-top:24px}
+.rf-profile .rf-table th:first-child{width:36%}
+.rf-kpi-group{display:grid;gap:15px}
+.rf-kpi{border:1px solid #b7cbd8;border-radius:6px;overflow:hidden;display:grid;grid-template-columns:1.7fr 1fr;min-height:76px}
+.rf-kpi span{background:#eaf1f6;display:flex;align-items:center;padding:12px;font-size:11px;font-weight:800}
+.rf-kpi strong{background:#f7fbfc;display:flex;align-items:center;justify-content:center;font-size:25px;color:#173e57}
+.rf-kpi:nth-child(2) strong{background:#dff3d3;color:#32672b}
+.rf-schedule .rf-table thead th{background:#e5f0f8}
+.rf-schedule .rf-table thead th.rf-priority{background:#e54b4b;color:#fff}
+.rf-schedule .rf-table td{font-size:17px}
+.rf-legend{border-top:1px solid #d4e1e8;padding:11px 0 0;color:#5c707e;font-size:11px}
+.rf-warning{background:#fff4e6;color:#955f22;border:1px solid #e6ca9b;padding:10px;margin-bottom:12px;font-weight:bold}
+@media(max-width:1050px){.rf-lower{grid-template-columns:1fr 1fr}.rf-schedule{grid-column:1/-1}.rf-report{padding:13px}.rf-actions{align-items:start}}
+@media(max-width:600px){.rf-lower{grid-template-columns:1fr}.rf-schedule{grid-column:auto}.rf-heading{align-items:start;flex-direction:column}.rf-buttons button{flex:1}}
+@media print{
+@page{size:A4 landscape;margin:8mm}
+body *{visibility:hidden!important}
+#rfPrintable,#rfPrintable *{visibility:visible!important}
+#rfPrintable{position:absolute;left:0;top:0;width:100%;margin:0;padding:0;border:0;box-shadow:none;border-radius:0}
+.rf-actions,.rf-buttons,.rf-caption{display:none!important}
+.rf-report{font-size:9px}
+.rf-scroll{overflow:visible!important}
+.rf-table{font-size:8px}
+.rf-table th,.rf-table td{padding:5px 2px}
+.rf-table.rf-wide{min-width:0}
+.rf-section{break-inside:avoid;margin-bottom:10px}
+.rf-lower{grid-template-columns:1.1fr .8fr 1fr;gap:8px;break-inside:avoid}
+.rf-heading{padding-bottom:8px;margin-bottom:9px}
+.rf-heading h2{font-size:17px}
+.rf-kpi{min-height:55px}
+.rf-kpi strong{font-size:17px}
+}
