@@ -38,8 +38,9 @@
 @media(max-width:1050px){.rf-lower{grid-template-columns:1fr 1fr}.rf-schedule{grid-column:1/-1}.rf-report{padding:13px}.rf-actions{align-items:start}}
 @media(max-width:600px){.rf-lower{grid-template-columns:1fr}.rf-schedule{grid-column:auto}.rf-heading{align-items:start;flex-direction:column}.rf-buttons button{flex:1}}
 @media print{
+
 @page{size:A4 landscape;margin:8mm}
-body *{visibility:hidden!important}
+body:has(#rfPrintable) *{visibility:hidden!important}
 #rfPrintable,#rfPrintable *{visibility:visible!important}
 #rfPrintable{position:absolute;left:0;top:0;width:100%;margin:0;padding:0;border:0;box-shadow:none;border-radius:0}
 .rf-actions,.rf-buttons,.rf-caption{display:none!important}
@@ -55,3 +56,20 @@ body *{visibility:hidden!important}
 .rf-kpi{min-height:55px}
 .rf-kpi strong{font-size:17px}
 }
+
+#rfMessage:not(:empty){margin:8px 0;padding:10px;background:#daf3ed;color:#124d46;border-radius:6px}
+.rf-report .rf-table td{white-space:nowrap}
+.rf-report .rf-table th{white-space:normal;overflow-wrap:normal}
+.rf-report .rf-schedule td{font-size:12px}
+.rf-report .rf-wide th:first-child{width:132px}
+.rf-report .rf-wide th:last-child{width:62px}
+.rf-report .rf-wide th{font-size:10px}
+.rf-report .rf-table td,.rf-report .rf-table th{padding:6px 3px}
+.rf-report .rf-section{margin-bottom:10px}
+.rf-report .rf-lower{margin-top:12px}
+.rf-report .rf-caption{display:none}
+.rf-report .rf-section-title{background:#10697a;color:white}
+.rf-report .rf-scroll{max-width:100%}
+.rf-report .rf-profile,.rf-report .rf-schedule{overflow:auto}
+.rf-report .rf-profile table,.rf-report .rf-schedule table{min-width:330px}
+@media print{.rf-report .rf-profile table,.rf-report .rf-schedule table{min-width:0}.rf-report .rf-wide th{font-size:8px}.rf-report .rf-schedule td{font-size:9px}}
