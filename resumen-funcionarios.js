@@ -95,6 +95,7 @@
     const m=buildModel();if(!m)return '<div class="notice">No hay cortes operativos disponibles.</div>';
     return '<div class="rf-actions"><div><h2>Resumen para funcionarios</h2><p>Selecciona la fecha de corte superior. Este resumen se genera automáticamente con los registros existentes.</p></div>'+
       '<div class="rf-buttons"><button type="button" id="rfCopy" class="primary">Copiar para compartir</button>'+
+      '<button type="button" id="rfCopyImage">Copiar imagen</button>'+
       '<button type="button" id="rfPng">Descargar imagen PNG</button>'+
       '<button type="button" id="rfPrint">Imprimir / Guardar PDF</button></div></div>'+htmlFor(m);
   }
@@ -181,6 +182,15 @@
         else{const ta=document.createElement("textarea");ta.value=lines(m);document.body.append(ta);ta.select();document.execCommand("copy");ta.remove()}
         alert("Resumen copiado. Pégalo en correo, Word o mensajería.");
       }catch(err){alert("No se pudo copiar automáticamente. Usa «Descargar imagen PNG» o la opción PDF.")}
+    };
+    id("rfCopyImage").onclick=async()=>{
+      try{
+        if(!navigator.clipboard?.write||!window.ClipboardItem)throw Error("Este navegador no permite copiar imágenes directamente.");
+        const canvas=drawImage(m);
+        const blob=await new Promise((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(Error("No se generó la imagen")),"image/png"));
+        await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);
+        alert("Imagen del resumen copiada. Pégala en WhatsApp, correo o documento.");
+      }catch(e){alert("No se pudo copiar la imagen: "+e.message+". Usa «Descargar imagen PNG».")}
     };
     id("rfPng").onclick=()=>{
       try{
