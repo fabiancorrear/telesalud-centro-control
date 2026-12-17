@@ -102,7 +102,7 @@
     // El PNG se compone directamente en canvas, sin servicios ni recursos externos.
     const W=2200,scale=1,margin=42,contentW=W-2*margin;
     const blocks=[{type:"header",height:120}];
-    for(const type of ["revision","agenda"])blocks.push({type,height:205});
+    for(const type of ["revision","agenda"])blocks.push({type,height:248});
     blocks.push({type:"others",height:420},{type:"footer",height:116});
     const H=blocks.reduce((a,b)=>a+b.height,0)+2*margin;
     const c=document.createElement("canvas");c.width=W;c.height=H;
