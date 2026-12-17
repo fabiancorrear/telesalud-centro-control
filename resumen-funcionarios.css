@@ -73,3 +73,9 @@ body:has(#rfPrintable) *{visibility:hidden!important}
 .rf-report .rf-profile,.rf-report .rf-schedule{overflow:auto}
 .rf-report .rf-profile table,.rf-report .rf-schedule table{min-width:330px}
 @media print{.rf-report .rf-profile table,.rf-report .rf-schedule table{min-width:0}.rf-report .rf-wide th{font-size:8px}.rf-report .rf-schedule td{font-size:9px}}
+
+.rf-report .rf-table th{letter-spacing:normal;font-family:Arial,sans-serif}
+.rf-report .rf-wide th:nth-child(7),.rf-report .rf-wide th:nth-child(8){width:96px}
+.rf-report .rf-actions{margin:0}
+@media screen{.rf-report .rf-wide{min-width:1080px}.rf-report .rf-wide th:first-child{width:125px}}
+@media print{.rf-report .rf-wide th:nth-child(7),.rf-report .rf-wide th:nth-child(8){width:auto}}

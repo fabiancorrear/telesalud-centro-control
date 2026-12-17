@@ -60,7 +60,7 @@
       '<div class="rf-section rf-schedule"><div class="rf-section-title">OTROS PENDIENTES DE AGENDAR</div>'+
       '<table class="rf-table"><thead><tr><th>TOMA DE MUESTRAS</th><th class="rf-priority">MORBILIDAD PRIORIDAD 1</th><th>MORBILIDAD GENERAL</th></tr></thead>'+
       '<tbody><tr>'+schedule.map(x=>'<td>'+numberCell(x.count)+'</td>').join('')+'</tr>'+
-      '<tr>'+schedule.map(x=>'<td>'+escapeHTML(x.count===0?"—":formatDate(x.oldest))+'</td>').join('')+'</tr></tbody></table>'+
+      '<tr>'+schedule.map(x=>'<td>'+escapeHTML(x.count===0?"—":formatDate(x.oldest))+'</td>').join('')+'</tr><tr class="rf-total"><th colspan="2">TOTAL</th><td>'+ (missingCount(schedule)===schedule.length?'S/D':fmt(sumKnown(schedule))+(missingCount(schedule)?'*':''))+'</td></tr></tbody></table>'+
       '</div></section>';
   }
   function htmlFor(m){
@@ -88,13 +88,14 @@
     body.push('Diferencia período anterior (registrada): '+fmt(m.previousDifference));
     body.push('OTROS PENDIENTES DE AGENDAR');
     m.schedule.forEach(r=>body.push((r.name||"Módulo")+': '+fmt(r.count)+' | Más antigua: '+(r.count===0?'—':formatDate(r.oldest))));
+    body.push('Total otros pendientes: '+fmt(sumKnown(m.schedule)));
     body.push('','S/D = sin dato. Totales parciales cuando faltan estamentos.');
     if(m.isSharedOther)body.push('Otros módulos: cifras globales vigentes (no específicas del corte histórico).');
     return body.join('\n');
   }
   function render(){
     const m=buildModel();if(!m)return '<div class="notice">No hay cortes operativos disponibles.</div>';
-    return '<div class="rf-actions"><div><h2>Consolidado de Gestión</h2><p>Selecciona la fecha de corte superior. Este resumen se genera automáticamente con los registros existentes.</p></div>'+
+    return '<div class="rf-actions"><div><p>Elige la fecha de corte arriba y copia el consolidado para compartirlo.</p></div>'+
       '<div class="rf-buttons"><button type="button" id="rfCopy" >Copiar texto y tabla</button>'+
       '<button type="button" id="rfCopyImage" class="primary">Copiar imagen</button>'+
       '<button type="button" id="rfPng">Descargar imagen PNG</button>'+
