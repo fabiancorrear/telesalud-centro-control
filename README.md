@@ -51,3 +51,35 @@ El estado compartido usa `workspaces/vistahermosa`. Cada modificación genera un
 - `README.md`: esta guía.
 
 **Estado:** Código en GitHub. La creación real de usuarios, base Firestore, publicación de reglas, permiso por UID e importación privada son pasos independientes pendientes de completar en Firebase Console.
+
+
+## Nueva pestaña: Resumen para funcionarios (diciembre 2026)
+
+La navegación incorpora **▤ Resumen para funcionarios**. Muestra el formato compacto de la planilla institucional de pendientes: dos matrices de 11 estamentos (revisar triage y agendar), números, fechas más antiguas y totales, perfiles de derivación, pendientes de cierre, diferencia registrada y otros pendientes de agendar.
+
+- Cambia **Fecha de corte** en la parte superior. La pestaña usa las cifras guardadas para esa fecha y se actualiza al cargar una revisión de Firestore mediante la misma API del dashboard.
+- **Copiar para compartir**: copia tablas HTML y texto de respaldo (el resultado puede perder estilos en algunas aplicaciones).
+- **Copiar imagen**: copia un PNG al portapapeles para pegar en WhatsApp o correo (Chrome/Edge recientes, contexto HTTPS; depende del permiso del navegador).
+- **Descargar imagen PNG**: archivo listo para enviar sin depender del portapapeles.
+- **Imprimir / Guardar PDF**: hoja horizontal A4 desde el navegador.
+- **S/D** = no informado. Un total se marca parcial (*) si falta alguna cantidad. Nunca se inventan los valores de diciembre 2026.
+- **Advertencia**: «Módulo de derivación», «Pendientes de cierre», «Diferencia período anterior» y «Otros pendientes de agendar» son datos globales en el formato actual de almacenamiento. Si se selecciona una fecha antigua, se advierte que esos bloques no tienen historial separado por fecha.
+- Los valores nunca identifican pacientes, pero siguen siendo indicadores institucionales. Restringir el acceso de funcionarios según las reglas de tu establecimiento.
+
+### Publicación en la dirección Firebase Hosting
+
+El código se mantiene en GitHub. Los cambios en GitHub **NO se publican automáticamente** en https://telesalud-vh.web.app/ .
+
+En Codex o una terminal con Git y Node.js instalados, autenticándote con la cuenta dueña de Firebase:
+
+\`\`\`bash
+git clone https://github.com/fabiancorrear/telesalud-centro-control.git
+cd telesalud-centro-control
+npm run build
+npx firebase-tools login
+npx firebase-tools deploy --only hosting --project telesalud-vh
+\`\`\`
+
+También se puede usar \`npm run deploy\` después de iniciar sesión. El script de compilación deja en \`dist/\` **solo** \`index.html\`, \`firebase-sync.js\`, \`resumen-funcionarios.js\` y \`resumen-funcionarios.css\`, evitando publicar respaldos privados, README o reglas.
+
+Antes de desplegar, confirmar que el sitio en Firebase Hosting es este mismo dashboard y que no existen otros recursos que deban conservarse: publicar sobre la misma instancia de Hosting reemplaza su contenido estático. No afecta los documentos almacenados en Cloud Firestore.
