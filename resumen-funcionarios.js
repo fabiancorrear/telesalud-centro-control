@@ -38,7 +38,25 @@
     const days=(Date.parse(cut)-Date.parse(start.split('.').reverse().join('-')))/86400000;
     return Number.isInteger(days)&&days>=0?days+(days===1?' día':' días'):'S/D';
   }
-  const dated=(rows,cut)=>oldest(rows)+' · '+elapsed(rows,cut);
+  const lights=[
+    {bg:'#d9f6e6',fg:'#075537',label:'Verde · 0 a 29 días',dot:'🟢'},
+    {bg:'#ffedaf',fg:'#704500',label:'Amarillo · 30 a 59 días',dot:'🟡'},
+    {bg:'#ffdadf',fg:'#941831',label:'Rojo · 60 días o más',dot:'🔴'}
+  ];
+  function signal(value){
+    if(!/^\d+ días?$/.test(value))return null;
+    const n=parseInt(value,10);
+    return lights[n>=60?2:n>=30?1:0];
+  }
+  function ageCell(rows,cut,total=false){
+    const value=elapsed(rows,cut),tone=signal(value);
+    const style=tone?' style="background-color:'+tone.bg+';color:'+tone.fg+';font-weight:800" title="'+tone.label+'"':' style="background-color:#f2f5f8;color:#536579"';
+    return '<td class="rf-age'+(total?' rf-total':'')+'"'+style+'>'+value+'</td>';
+  }
+  function ageLegend(){
+    return '<div class="rf-lights"><strong>Antigüedad</strong>'+lights.map(t=>'<span style="background-color:'+t.bg+';color:'+t.fg+'">'+t.label+'</span>').join('')+'</div>';
+  }
+  const dated=(rows,cut)=>oldest(rows)+' · '+(signal(elapsed(rows,cut))?.dot||'')+' '+elapsed(rows,cut);
   const aggregate=rows=>missingCount(rows)===rows.length?'S/D':fmt(sumKnown(rows))+(missingCount(rows)?'*':'');
   function numberCell(n){return n==null?'<span class="rf-na">S/D</span>':escapeHTML(fmt(n))}
   function moduleTable(m,type){
@@ -51,7 +69,7 @@
       '<td class="rf-total">'+(missing===rows.length?"S/D":fmt(total)+(missing?"*":""))+'</td></tr><tr><th>FECHA MÁS ANTIGUA</th>'+
       rows.map(x=>'<td>'+escapeHTML(x.count===0?"—":formatDate(x.oldest))+'</td>').join('')+
       '<td class="rf-total">'+oldest(rows)+'</td></tr>'+
-      '<tr class="rf-days"><th>DÍAS TRANSCURRIDOS</th>'+rows.map(r=>'<td>'+elapsed([r],m.date)+'</td>').join('')+'<td class="rf-total">'+elapsed(rows,m.date)+'</td></tr></tbody></table></div><div class="rf-caption">'+escapeHTML(note)+'</div></section>';
+      '<tr class="rf-days"><th>DÍAS TRANSCURRIDOS</th>'+rows.map(r=>ageCell([r],m.date)).join('')+ageCell(rows,m.date,true)+'</tr></tbody></table></div><div class="rf-caption">'+escapeHTML(note)+'</div></section>';
   }
   function otherTable(m){
     const profileList=["Supervisor","Triagista","Gestor","Administrativo"];
@@ -62,19 +80,19 @@
     const partial=missingCount(profiles),sum=sumKnown(profiles);
     const closure=m.pendingClosure==null?"S/D":fmt(m.pendingClosure);
     const diff=m.previousDifference==null?"S/D":fmt(m.previousDifference);
-    const stamp=rows=>oldest(rows)+'</td><td class="rf-age">'+elapsed(rows,m.latest);
+    const stamp=rows=>oldest(rows)+'</td>'+ageCell(rows,m.latest);
     return (m.isSharedOther?'<p class="rf-asof">Indicadores globales al '+formatDate(m.latest)+'</p>':'')+'<section class="rf-lower">'+
       '<div class="rf-section rf-profile"><div class="rf-section-title">Módulo de derivación</div>'+
       '<table class="rf-table"><thead><tr><th>PERFIL</th><th>SOLICITUDES</th><th>FECHA MÁS ANTIGUA</th><th>Días</th></tr></thead><tbody>'+
       profileList.map((n,i)=>'<tr><th>'+escapeHTML(n)+'</th><td>'+numberCell(profiles[i].count)+'</td><td>'+
-      stamp([profiles[i]])+'</td></tr>').join('')+
-      '<tr class="rf-total"><th>TOTAL</th><td>'+(partial===profiles.length?"S/D":fmt(sum)+(partial?"*":""))+'</td><td>'+stamp(profiles)+'</td></tr></tbody></table></div>'+
+      stamp([profiles[i]])+'</tr>').join('')+
+      '<tr class="rf-total"><th>TOTAL</th><td>'+(partial===profiles.length?"S/D":fmt(sum)+(partial?"*":""))+'</td><td>'+stamp(profiles)+'</tr></tbody></table></div>'+
       '<div class="rf-kpi-group"><div class="rf-kpi"><span>Solicitudes pendientes de cierre</span><strong>'+escapeHTML(closure)+'</strong></div>'+
       '<div class="rf-kpi"><span>Diferencia con el período anterior</span><strong>'+escapeHTML(diff)+'</strong></div></div>'+
       '<div class="rf-section rf-schedule"><div class="rf-section-title">Otros pendientes de agendar</div>'+
       '<table class="rf-table"><thead><tr><th>Prestación</th><th>Solicitudes</th><th>Fecha más antigua</th><th>Días</th></tr></thead><tbody>'+
-      schedule.map((r,i)=>'<tr><th class="'+(i===1?'rf-priority':'')+'">'+scheduleList[i]+'</th><td>'+numberCell(r.count)+'</td><td>'+stamp([r])+'</td></tr>').join('')+
-      '<tr class="rf-total"><th>Total</th><td>'+aggregate(schedule)+'</td><td>'+stamp(schedule)+'</td></tr></tbody></table>'+
+      schedule.map((r,i)=>'<tr><th class="'+(i===1?'rf-priority':'')+'">'+scheduleList[i]+'</th><td>'+numberCell(r.count)+'</td><td>'+stamp([r])+'</tr>').join('')+
+      '<tr class="rf-total"><th>Total</th><td>'+aggregate(schedule)+'</td><td>'+stamp(schedule)+'</tr></tbody></table>'+
       '</div></section>';
   }
   function htmlFor(m){
@@ -82,7 +100,7 @@
       '<div class="rf-heading"><div><div class="rf-brand">CESFAM VISTA HERMOSA · TELESALUD</div><h2>Consolidado de Gestión</h2></div><div class="rf-date">'+
       escapeHTML(prettyDate(m.date))+'</div></div>'+
       (m.hasNoData?'<div class="rf-warning">Este corte no contiene cantidades informadas; no corresponde enviar un resumen con datos vacíos como si fueran cero.</div>':'')+
-      moduleTable(m,"revision")+moduleTable(m,"agenda")+otherTable(m)+
+      ageLegend()+moduleTable(m,"revision")+moduleTable(m,"agenda")+otherTable(m)+
       '<div class="rf-legend"><strong>S/D</strong> = sin dato informado; <strong>0</strong> = cero pendientes en cantidad; <strong>—</strong> = no aplica. '+
       '* Total parcial. '+
       (m.isSharedOther?'Los indicadores de derivación y otros módulos son los valores globales vigentes, no un corte histórico independiente. ':'')+
@@ -106,6 +124,7 @@
     body.push('Total otros pendientes: '+aggregate(m.schedule)+' | Más antigua: '+dated(m.schedule,m.latest));
     body.push('','S/D = sin dato. Totales parciales cuando faltan estamentos.');
     if(m.isSharedOther)body.push('Otros módulos: cifras globales vigentes (no específicas del corte histórico).');
+    body.push(lights.map(t=>t.dot+' '+t.label).join('  '));
     return body.join('\n');
   }
   function render(){
@@ -123,6 +142,9 @@
     ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
     const ink='#15374b',blue='#e5f1f7',teal='#096978';
     function cell(x,y,w,h,label,bg='#fff',size=22,color=ink,bold=false){
+      const tone=signal(String(label));
+      if(tone){bg=tone.bg;color=tone.fg;bold=true}
+      else if(label==='S/D'||label==='—'){bg='#f2f5f8';color='#536579'}
       ctx.fillStyle=bg;ctx.fillRect(x,y,w,h);
       ctx.strokeStyle='#adc3ce';ctx.strokeRect(x+.5,y+.5,w-1,h-1);
       const parts=String(label).split('|');
@@ -164,7 +186,8 @@
     grid(1500,[365,110,243,150],666,['PRESTACIÓN','TOTAL','FECHA MÁS ANTIGUA','DÍAS'],blue,19,true);
     m.schedule.forEach((r,i)=>grid(1500,[365,110,243,150],714+i*48,[r.name.toUpperCase(),fmt(r.count),date(r),elapsed([r],m.latest)],/prioridad/i.test(r.name)?'#ffe1df':'#fff',21,false));
     grid(1500,[365,110,243,150],858,['TOTAL',total(m.schedule),oldest(m.schedule),elapsed(m.schedule,m.latest)],blue,22,true);
-    cell(32,970,2336,44,'S/D = sin dato informado      ·      0 = sin pendientes      ·      — = no aplica      ·      * Total parcial','#f2f6f8',20);
+    lights.forEach((t,i)=>cell(32+i*440,970,440,44,t.label,t.bg,20,t.fg,true));
+    cell(1352,970,1016,44,'S/D = sin dato   ·   — = no aplica   ·   * Total parcial','#f2f6f8',20);
     if(m.isSharedOther||m.hasNoData)cell(32,1014,2336,48,(m.hasNoData?'Corte sin cantidades informadas. ':'')+(m.isSharedOther?'Derivación, cierre y otros pendientes al '+formatDate(m.latest)+'.':''),'#fff2dd',21);
     return c;
   }
